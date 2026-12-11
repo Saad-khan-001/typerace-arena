@@ -1,0 +1,20 @@
+{
+  "name": "typerace-arena",
+  "version": "1.0.0",
+  "description": "TypeRace Arena - full-stack online typing race game with accounts, matchmaking, private rooms, bots, leaderboards and anti-cheat",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "ws": "^8.23.2"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
