@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeRace Arena — Online Typing Races</title>
+<meta name="description" content="Race cars by typing. Compete online, beat the bots, climb the leaderboard.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">🏁 TypeRace <span>Arena</span></div>
+  <div id="userArea"></div>
+</header>
+
+<div id="offlineBanner" class="banner hidden">Offline demo mode — the game server is not reachable, so you are racing bots locally. Accounts, online races and leaderboards need the full server.</div>
+
+<main>
+  <!-- HOME -->
+  <section id="homeView">
+    <div class="hero">
+      <h1>Type fast. Drive faster.</h1>
+      <p>Your car moves as you type correctly. Race real players online, challenge friends with a room code, or warm up against bots.</p>
+    </div>
+
+    <div class="card">
+      <h2>🏎️ Race now</h2>
+      <label>Difficulty
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+      <div class="btnRow">
+        <button id="quickRaceBtn" class="primary">⚡ Quick Race (ranked)</button>
+        <button id="guestRaceBtn">🤖 Guest Race vs Bots</button>
+      </div>
+      <p class="hint" id="quickHint">Ranked races need an account. Guests can race bots instantly.</p>
+    </div>
+
+    <div class="card">
+      <h2>👥 Private room</h2>
+      <label>Custom passage (optional, 20–400 characters)
+        <textarea id="customPassage" rows="2" maxlength="400" placeholder="Leave empty for a random passage"></textarea>
+      </label>
+      <div class="btnRow">
+        <button id="createRoomBtn">Create room</button>
+      </div>
+      <div class="btnRow">
+        <input id="joinCode" placeholder="ROOM CODE" maxlength="6" autocomplete="off">
+        <button id="joinRoomBtn">Join room</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏆 Leaderboard</h2>
+      <div class="tabs">
+        <button data-period="daily" class="tab">Daily</button>
+        <button data-period="weekly" class="tab">Weekly</button>
+        <button data-period="all" class="tab active">All time</button>
+      </div>
+      <div class="lbGrid">
+        <div>
+          <h3>Fastest (best WPM)</h3>
+          <ol id="lbWpm" class="lbList"></ol>
+        </div>
+        <div>
+          <h3>Most wins</h3>
+          <ol id="lbWins" class="lbList"></ol>
+        </div>
+      </div>
+      <div class="btnRow">
+        <input id="profileSearch" placeholder="Search player profile">
+        <button id="profileBtn">View profile</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RACE -->
+  <section id="raceView" class="hidden">
+    <div class="hud">
+      <div class="hudBox"><div class="hudLabel">WPM</div><div id="hudWpm" class="hudValue">0</div></div>
+      <div id="positionBadge" class="positionBadge">#–</div>
+      <div class="hudBox right"><div class="hudLabel">TIME</div><div id="hudTimer" class="hudValue">0:00</div></div>
+    </div>
+
+    <div id="lobbyBar" class="card hidden">
+      <div id="lobbyText"></div>
+      <div class="btnRow">
+        <button id="copyInviteBtn" class="hidden">📋 Copy invite link</button>
+        <button id="startRaceBtn" class="primary hidden">▶ Start race</button>
+        <button id="leaveRaceBtn">Leave</button>
+      </div>
+    </div>
+
+    <div id="track"></div>
+
+    <div id="countdownOverlay" class="countdown hidden"></div>
+
+    <div class="passageBox">
+      <p id="passageText"></p>
+    </div>
+    <input id="typeInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off"
+           spellcheck="false" placeholder="Type here when the race starts…" disabled>
+
+    <div class="raceFooter">
+      <div class="speedo">
+        <svg viewBox="0 0 120 70" width="120" height="70" aria-label="Speedometer">
+          <path d="M10 65 A55 55 0 0 1 110 65" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+          <path id="speedoArc" d="M10 65 A55 55 0 0 1 110 65" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="173"/>
+          <line id="speedoNeedle" x1="60" y1="65" x2="60" y2="22" stroke="#facc15" stroke-width="3" stroke-linecap="round" transform="rotate(-90 60 65)"/>
+          <circle cx="60" cy="65" r="5" fill="#facc15"/>
+        </svg>
+        <div class="speedoLabel"><span id="speedoWpm">0</span> WPM</div>
+      </div>
+      <div id="raceStatus" class="raceStatus"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="resultsView" class="hidden">
+    <div class="card">
+      <h2>🏁 Race results</h2>
+      <div id="validating" class="validating">
+        <div class="spinner"></div>
+        <p>Validating and storing your results…</p>
+      </div>
+      <table id="resultsTable" class="hidden">
+        <thead><tr><th>#</th><th>Racer</th><th>WPM</th><th>Accuracy</th><th></th></tr></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+      <div id="badgesEarned"></div>
+      <div class="btnRow">
+        <button id="rematchBtn" class="primary">🔁 Rematch</button>
+        <button id="resultsHomeBtn">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profileView" class="hidden">
+    <div class="card">
+      <h2 id="profileName">Player</h2>
+      <div id="profileStats" class="statsGrid"></div>
+      <h3>Badges</h3>
+      <div id="profileBadges"></div>
+      <h3>Recent races</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Position</th><th>WPM</th><th>Accuracy</th></tr></thead>
+        <tbody id="profileHistory"></tbody>
+      </table>
+      <div class="btnRow"><button id="profileHomeBtn">Home</button></div>
+    </div>
+  </section>
+</main>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal hidden">
+  <div class="modalCard">
+    <h2 id="authTitle">Log in</h2>
+    <label>Username <input id="authUsername" autocomplete="username" maxlength="20"></label>
+    <label>Password <input id="authPassword" type="password" autocomplete="current-password"></label>
+    <p id="authError" class="error"></p>
+    <div class="btnRow">
+      <button id="authSubmit" class="primary">Log in</button>
+      <button id="authSwitch">Need an account? Register</button>
+      <button id="authClose">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<footer>TypeRace Arena — server-validated results, anti-cheat on every race.</footer>
+<script src="app.js"></script>
+</body>
+</html>
